@@ -1,0 +1,260 @@
+2025-08-14 16:45:04,715 - utils.database - INFO - Database initialized: sqlite:///kakaobot.db
+2025-08-14 16:45:04,719 - __main__ - INFO - Starting server on 0.0.0.0:5000
+2025-08-14 16:45:05,806 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.200.32:5000
+2025-08-14 16:45:05,813 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-08-14 16:45:05,833 - werkzeug - INFO -  * Restarting with stat
+2025-08-14 16:45:09,289 - utils.database - INFO - Database initialized: sqlite:///kakaobot.db
+2025-08-14 16:45:09,293 - __main__ - INFO - Starting server on 0.0.0.0:5000
+2025-08-14 16:45:09,397 - werkzeug - WARNING -  * Debugger is active!
+2025-08-14 16:45:09,422 - werkzeug - INFO -  * Debugger PIN: 318-066-441
+2025-08-14 16:45:28,998 - werkzeug - INFO - 127.0.0.1 - - [14/Aug/2025 16:45:28] "GET / HTTP/1.1" 200 -
+2025-08-14 16:45:30,439 - werkzeug - INFO - 127.0.0.1 - - [14/Aug/2025 16:45:30] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2025-08-14 16:45:34,928 - werkzeug - INFO - 127.0.0.1 - - [14/Aug/2025 16:45:34] "[33mGET /swagger-ui.html HTTP/1.1[0m" 404 -
+2025-08-14 16:57:28,437 - utils.database - INFO - Database initialized: sqlite:///kakaobot.db
+2025-08-14 16:57:28,441 - __main__ - INFO - Starting server on 0.0.0.0:5000
+2025-08-14 16:57:29,499 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.200.32:5000
+2025-08-14 16:57:29,500 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-08-14 16:57:29,504 - werkzeug - INFO -  * Restarting with stat
+2025-08-14 16:57:32,109 - utils.database - INFO - Database initialized: sqlite:///kakaobot.db
+2025-08-14 16:57:32,112 - __main__ - INFO - Starting server on 0.0.0.0:5000
+2025-08-14 16:57:32,161 - werkzeug - WARNING -  * Debugger is active!
+2025-08-14 16:57:32,174 - werkzeug - INFO -  * Debugger PIN: 318-066-441
+2025-08-14 16:58:20,170 - __main__ - INFO - Received webhook: {"userRequest": {"user": {"id": "test_user_123"}, "utterance": "Hello, how are you?"}}
+2025-08-14 16:58:21,829 - handlers.gemini_handler - ERROR - Gemini API error: 404 models/gemini-pro is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-08-14 16:58:21,829 - __main__ - ERROR - Error processing webhook: Failed to get Gemini response: 404 models/gemini-pro is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+Traceback (most recent call last):
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\src\handlers\gemini_handler.py", line 51, in get_response
+    response = chat.send_message(
+        user_message,
+        generation_config=self.generation_config
+    )
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\generativeai\generative_models.py", line 367, in send_message
+    response = self.model.generate_content(
+        contents=history,
+    ...<3 lines>...
+        **kwargs,
+    )
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\generativeai\generative_models.py", line 248, in generate_content
+    response = self._client.generate_content(request)
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\ai\generativelanguage_v1beta\services\generative_service\client.py", line 566, in generate_content
+    response = rpc(
+        request,
+    ...<2 lines>...
+        metadata=metadata,
+    )
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\gapic_v1\method.py", line 131, in __call__
+    return wrapped_func(*args, **kwargs)
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\retry\retry_unary.py", line 294, in retry_wrapped_func
+    return retry_target(
+        target,
+    ...<3 lines>...
+        on_error=on_error,
+    )
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\retry\retry_unary.py", line 156, in retry_target
+    next_sleep = _retry_error_helper(
+        exc,
+    ...<6 lines>...
+        timeout,
+    )
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\retry\retry_base.py", line 214, in _retry_error_helper
+    raise final_exc from source_exc
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\retry\retry_unary.py", line 147, in retry_target
+    result = target()
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\timeout.py", line 130, in func_with_timeout
+    return func(*args, **kwargs)
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\venv\Lib\site-packages\google\api_core\grpc_helpers.py", line 78, in error_remapped_callable
+    raise exceptions.from_grpc_error(exc) from exc
+google.api_core.exceptions.NotFound: 404 models/gemini-pro is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\src\app.py", line 88, in webhook
+    response_text, output_tokens = gemini_handler.get_response(user_message)
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\User\Downloads\bot\kakao-gpt-token-bot\src\handlers\gemini_handler.py", line 75, in get_response
+    raise Exception(f"Failed to get Gemini response: {str(e)}")
+Exception: Failed to get Gemini response: 404 models/gemini-pro is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+2025-08-14 16:58:21,845 - werkzeug - INFO - 127.0.0.1 - - [14/Aug/2025 16:58:21] "POST /webhook HTTP/1.1" 200 -
+2025-08-16 12:37:39 - utils.database_simple - [32mINFO[0m - Database initialized: kakaobot.db
+2025-08-16 12:37:39 - __main__ - [32mINFO[0m - All handlers initialized successfully
+2025-08-16 12:37:39 - __main__ - [32mINFO[0m - Starting KakaoTalk Gemini Bot on 0.0.0.0:5000
+2025-08-16 12:37:39 - __main__ - [32mINFO[0m - Environment: production
+2025-08-16 12:37:39 - __main__ - [32mINFO[0m - Gemini Model: gemini-1.5-pro
+2025-08-16 12:37:40 - werkzeug - [32mINFO[0m -  * Running on http://0.0.0.0:5000/ (Press CTRL+C to quit)
+2025-08-16 12:38:09 - __main__ - [32mINFO[0m - [20250816123809893219] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:38:09 - __main__ - [32mINFO[0m - [20250816123809893219] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: 안냥
+2025-08-16 12:38:10 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:38:11 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:38:11 - __main__ - [32mINFO[0m - [20250816123809893219] Gemini responded in 1.87s
+2025-08-16 12:38:11 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:38:11 - __main__ - [32mINFO[0m - [20250816123809893219] Response sent successfully
+2025-08-16 12:38:11 - __main__ - [32mINFO[0m - Request completed in 1.877s with status 200
+2025-08-16 12:38:11 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:38:11] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:41:19 - __main__ - [32mINFO[0m - Received signal 15, shutting down gracefully...
+2025-08-16 12:41:20 - utils.database_simple - [32mINFO[0m - Database initialized: kakaobot.db
+2025-08-16 12:41:20 - __main__ - [32mINFO[0m - All handlers initialized successfully
+2025-08-16 12:41:20 - __main__ - [32mINFO[0m - Starting KakaoTalk Gemini Bot on 0.0.0.0:5000
+2025-08-16 12:41:20 - __main__ - [32mINFO[0m - Environment: production
+2025-08-16 12:41:20 - __main__ - [32mINFO[0m - Gemini Model: gemini-1.5-pro
+2025-08-16 12:41:20 - werkzeug - [32mINFO[0m -  * Running on http://0.0.0.0:5000/ (Press CTRL+C to quit)
+2025-08-16 12:41:25 - __main__ - [32mINFO[0m - [20250816124125077013] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "Hello"}}
+2025-08-16 12:41:25 - __main__ - [32mINFO[0m - [20250816124125077013] User test_user: Hello
+2025-08-16 12:41:25 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:41:27 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:41:27 - __main__ - [32mINFO[0m - [20250816124125077013] Gemini responded in 1.95s
+2025-08-16 12:41:27 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:41:27 - __main__ - [32mINFO[0m - [20250816124125077013] Response sent successfully
+2025-08-16 12:41:27 - __main__ - [32mINFO[0m - Request completed in 1.952s with status 200
+2025-08-16 12:41:27 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:41:27] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:42:41 - __main__ - [32mINFO[0m - [20250816124241617537] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:42:41 - __main__ - [32mINFO[0m - [20250816124241617537] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: !질문 ㅇㅇㅇ
+2025-08-16 12:42:42 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:42:43 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:42:43 - __main__ - [32mINFO[0m - [20250816124241617537] Gemini responded in 2.05s
+2025-08-16 12:42:43 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:42:43 - __main__ - [32mINFO[0m - [20250816124241617537] Response sent successfully
+2025-08-16 12:42:43 - __main__ - [32mINFO[0m - Request completed in 2.051s with status 200
+2025-08-16 12:42:43 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:42:43] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:42:49 - __main__ - [32mINFO[0m - [20250816124249274133] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:42:49 - __main__ - [32mINFO[0m - [20250816124249274133] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: ㅇㅇㅇ
+2025-08-16 12:42:49 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:42:51 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:42:51 - __main__ - [32mINFO[0m - [20250816124249274133] Gemini responded in 2.12s
+2025-08-16 12:42:51 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:42:51 - __main__ - [32mINFO[0m - [20250816124249274133] Response sent successfully
+2025-08-16 12:42:51 - __main__ - [32mINFO[0m - Request completed in 2.126s with status 200
+2025-08-16 12:42:51 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:42:51] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:43:02 - __main__ - [32mINFO[0m - [20250816124302757920] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:43:02 - __main__ - [32mINFO[0m - [20250816124302757920] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: ㅇㅇㅇㅇ
+2025-08-16 12:43:03 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:43:05 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:43:05 - __main__ - [32mINFO[0m - [20250816124302757920] Gemini responded in 2.28s
+2025-08-16 12:43:05 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:43:05 - __main__ - [32mINFO[0m - [20250816124302757920] Response sent successfully
+2025-08-16 12:43:05 - __main__ - [32mINFO[0m - Request completed in 2.283s with status 200
+2025-08-16 12:43:05 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:43:05] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:43:11 - __main__ - [32mINFO[0m - [20250816124311732988] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:43:11 - __main__ - [32mINFO[0m - [20250816124311732988] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: New question
+2025-08-16 12:43:13 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:43:14 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:43:14 - __main__ - [32mINFO[0m - [20250816124311732988] Gemini responded in 2.51s
+2025-08-16 12:43:14 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:43:14 - __main__ - [32mINFO[0m - [20250816124311732988] Response sent successfully
+2025-08-16 12:43:14 - __main__ - [32mINFO[0m - Request completed in 2.520s with status 200
+2025-08-16 12:43:14 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:43:14] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:50:35 - __main__ - [32mINFO[0m - [20250816125035631953] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "안녕하세요"}}
+2025-08-16 12:50:35 - __main__ - [32mINFO[0m - [20250816125035631953] User test_user: 안녕하세요
+2025-08-16 12:50:36 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:37 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:50:37 - __main__ - [32mINFO[0m - [20250816125035631953] Gemini responded in 1.86s
+2025-08-16 12:50:37 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:37 - __main__ - [32mINFO[0m - [20250816125035631953] Response sent successfully
+2025-08-16 12:50:37 - __main__ - [32mINFO[0m - Request completed in 1.864s with status 200
+2025-08-16 12:50:37 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:50:37] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:50:37 - __main__ - [32mINFO[0m - [20250816125037504254] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!질문"}}
+2025-08-16 12:50:37 - __main__ - [32mINFO[0m - [20250816125037504254] User test_user: !질문
+2025-08-16 12:50:38 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:39 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:50:39 - __main__ - [32mINFO[0m - [20250816125037504254] Gemini responded in 2.16s
+2025-08-16 12:50:39 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:39 - __main__ - [32mINFO[0m - [20250816125037504254] Response sent successfully
+2025-08-16 12:50:39 - __main__ - [32mINFO[0m - Request completed in 2.161s with status 200
+2025-08-16 12:50:39 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:50:39] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:50:39 - __main__ - [32mINFO[0m - [20250816125039674319] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!질문 파이썬이 뭐야?"}}
+2025-08-16 12:50:39 - __main__ - [32mINFO[0m - [20250816125039674319] User test_user: !질문 파이썬이 뭐야?
+2025-08-16 12:50:40 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:44 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:50:44 - __main__ - [32mINFO[0m - [20250816125039674319] Gemini responded in 4.87s
+2025-08-16 12:50:44 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:44 - __main__ - [32mINFO[0m - [20250816125039674319] Response sent successfully
+2025-08-16 12:50:44 - __main__ - [32mINFO[0m - Request completed in 4.870s with status 200
+2025-08-16 12:50:44 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:50:44] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:50:44 - __main__ - [32mINFO[0m - [20250816125044550726] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!질문   오늘 날씨는 어때?"}}
+2025-08-16 12:50:44 - __main__ - [32mINFO[0m - [20250816125044550726] User test_user: !질문   오늘 날씨는 어때?
+2025-08-16 12:50:45 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:46 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:50:46 - __main__ - [32mINFO[0m - [20250816125044550726] Gemini responded in 2.09s
+2025-08-16 12:50:46 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:46 - __main__ - [32mINFO[0m - [20250816125044550726] Response sent successfully
+2025-08-16 12:50:46 - __main__ - [32mINFO[0m - Request completed in 2.095s with status 200
+2025-08-16 12:50:46 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:50:46] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:51:17 - __main__ - [32mINFO[0m - [20250816125117048646] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:51:17 - __main__ - [32mINFO[0m - [20250816125117048646] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: !질문 맛있는거 추천해줘
+2025-08-16 12:51:17 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:51:19 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:51:19 - __main__ - [32mINFO[0m - [20250816125117048646] Gemini responded in 2.41s
+2025-08-16 12:51:19 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:51:19 - __main__ - [32mINFO[0m - [20250816125117048646] Response sent successfully
+2025-08-16 12:51:19 - __main__ - [32mINFO[0m - Request completed in 2.414s with status 200
+2025-08-16 12:51:19 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:51:19] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:52:15 - __main__ - [32mINFO[0m - [20250816125215597573] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:52:15 - __main__ - [32mINFO[0m - [20250816125215597573] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: 하하
+2025-08-16 12:52:16 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:52:17 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:52:17 - __main__ - [32mINFO[0m - [20250816125215597573] Gemini responded in 1.81s
+2025-08-16 12:52:17 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:52:17 - __main__ - [32mINFO[0m - [20250816125215597573] Response sent successfully
+2025-08-16 12:52:17 - __main__ - [32mINFO[0m - Request completed in 1.818s with status 200
+2025-08-16 12:52:17 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:52:17] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:52:31 - __main__ - [32mINFO[0m - [20250816125231435761] Webhook received: {"bot": {"id": "689d7f6bb8541d6f08527a1f", "name": "호봇"}, "intent": {"id": "689d7f6bb8541d6f08527a23", "name": "폴백 블록", "extra": {"reason": {"code": 1, "message": "OK"}}}, "action": {"id": "68a0715d4d
+2025-08-16 12:52:31 - __main__ - [32mINFO[0m - [20250816125231435761] User 90eabaf89b21bad8b97983ff0dba3a2dabaca7deae4c452c683f6fc6bd6b40c6c3: 근데 왜 !질문이 없는데 답변해?
+2025-08-16 12:52:32 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:52:33 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:52:33 - __main__ - [32mINFO[0m - [20250816125231435761] Gemini responded in 2.21s
+2025-08-16 12:52:33 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:52:33 - __main__ - [32mINFO[0m - [20250816125231435761] Response sent successfully
+2025-08-16 12:52:33 - __main__ - [32mINFO[0m - Request completed in 2.216s with status 200
+2025-08-16 12:52:33 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:52:33] "[37mPOST /webhook HTTP/1.0[0m" 200 -
+2025-08-16 12:59:14 - __main__ - [32mINFO[0m - [20250816125914279682] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "안녕하세요"}}
+2025-08-16 12:59:14 - __main__ - [32mINFO[0m - [20250816125914279682] User test_user: 안녕하세요
+2025-08-16 12:59:15 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:16 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:59:16 - __main__ - [32mINFO[0m - [20250816125914279682] Gemini responded in 1.87s
+2025-08-16 12:59:16 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:16 - __main__ - [32mINFO[0m - [20250816125914279682] Response sent successfully
+2025-08-16 12:59:16 - __main__ - [32mINFO[0m - Request completed in 1.878s with status 200
+2025-08-16 12:59:16 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:59:16] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:59:16 - __main__ - [32mINFO[0m - [20250816125916165106] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!도움말"}}
+2025-08-16 12:59:16 - __main__ - [32mINFO[0m - [20250816125916165106] User test_user: !도움말
+2025-08-16 12:59:16 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:18 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:59:18 - __main__ - [32mINFO[0m - [20250816125916165106] Gemini responded in 2.20s
+2025-08-16 12:59:18 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:18 - __main__ - [32mINFO[0m - [20250816125916165106] Response sent successfully
+2025-08-16 12:59:18 - __main__ - [32mINFO[0m - Request completed in 2.210s with status 200
+2025-08-16 12:59:18 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:59:18] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:59:18 - __main__ - [32mINFO[0m - [20250816125918382828] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!통계"}}
+2025-08-16 12:59:18 - __main__ - [32mINFO[0m - [20250816125918382828] User test_user: !통계
+2025-08-16 12:59:19 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:21 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:59:21 - __main__ - [32mINFO[0m - [20250816125918382828] Gemini responded in 3.55s
+2025-08-16 12:59:21 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:21 - __main__ - [32mINFO[0m - [20250816125918382828] Response sent successfully
+2025-08-16 12:59:21 - __main__ - [32mINFO[0m - Request completed in 3.553s with status 200
+2025-08-16 12:59:21 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:59:21] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:59:21 - __main__ - [32mINFO[0m - [20250816125921943476] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!질문 1+1은?"}}
+2025-08-16 12:59:21 - __main__ - [32mINFO[0m - [20250816125921943476] User test_user: !질문 1+1은?
+2025-08-16 12:59:22 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:23 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:59:23 - __main__ - [32mINFO[0m - [20250816125921943476] Gemini responded in 1.80s
+2025-08-16 12:59:23 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:23 - __main__ - [32mINFO[0m - [20250816125921943476] Response sent successfully
+2025-08-16 12:59:23 - __main__ - [32mINFO[0m - Request completed in 1.804s with status 200
+2025-08-16 12:59:23 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:59:23] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:59:23 - __main__ - [32mINFO[0m - [20250816125923753370] Webhook received: {"userRequest": {"user": {"id": "test_user"}, "utterance": "!질문"}}
+2025-08-16 12:59:23 - __main__ - [32mINFO[0m - [20250816125923753370] User test_user: !질문
+2025-08-16 12:59:24 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:25 - handlers.gemini_handler - [32mINFO[0m - Working model found: gemini-1.5-flash
+2025-08-16 12:59:25 - __main__ - [32mINFO[0m - [20250816125923753370] Gemini responded in 2.01s
+2025-08-16 12:59:25 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:25 - __main__ - [32mINFO[0m - [20250816125923753370] Response sent successfully
+2025-08-16 12:59:25 - __main__ - [32mINFO[0m - Request completed in 2.011s with status 200
+2025-08-16 12:59:25 - werkzeug - [32mINFO[0m - 127.0.0.1 - - [16/Aug/2025 12:59:25] "[37mPOST /webhook HTTP/1.1[0m" 200 -
+2025-08-16 12:59:54 - __main__ - [32mINFO[0m - Received signal 15, shutting down gracefully...

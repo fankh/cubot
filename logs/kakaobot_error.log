@@ -1,0 +1,36 @@
+2025-08-16 12:38:10 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:38:11 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:41:25 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:41:27 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:42:42 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:42:43 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:42:49 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:42:51 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:43:03 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:43:05 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:43:13 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:43:14 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:36 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:37 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:38 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:39 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:40 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:44 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:50:45 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:50:46 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:51:17 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:51:19 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:52:16 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:52:17 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:52:32 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:52:33 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:15 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:16 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:16 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:18 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:19 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:21 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:22 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:23 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
+2025-08-16 12:59:24 - handlers.gemini_handler - [31mERROR[0m - Model not found, trying alternative models
+2025-08-16 12:59:25 - utils.database_simple - [31mERROR[0m - Error storing conversation: table conversations has no column named response_time
