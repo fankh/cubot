@@ -115,7 +115,16 @@ def webhook():
             
             # Get response from Gemini
             response_text, output_tokens = gemini_handler.get_response(actual_question)
-            
+
+            # Check if response is an error
+            if response_text.startswith("Error:") or response_text.startswith("API Error") or output_tokens == 0:
+                # Return error response without storing in database
+                error_msg = "죄송합니다. 응답을 생성하는 중 문제가 발생했습니다.\n잠시 후 다시 시도해주세요."
+                response = kakao_handler.format_simple_response(error_msg)
+                logger.warning("Gemini error: {}".format(response_text))
+                logger.debug("Error response payload: {}".format(json.dumps(response, ensure_ascii=False)))
+                return jsonify(response)
+
             # Store conversation
             db.store_conversation(
                 user_id=user_id,
@@ -124,7 +133,7 @@ def webhook():
                 input_tokens=input_tokens,
                 output_tokens=output_tokens
             )
-            
+
             # Format response for KakaoTalk
             response = kakao_handler.format_response(
                 message=response_text,
@@ -132,8 +141,9 @@ def webhook():
                 output_tokens=output_tokens,
                 total_tokens=input_tokens + output_tokens
             )
-            
+
             logger.info("Response sent successfully")
+            logger.debug("Response payload: {}".format(json.dumps(response, ensure_ascii=False)))
             return jsonify(response)
         
         else:

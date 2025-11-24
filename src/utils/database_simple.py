@@ -90,12 +90,12 @@ class Database:
             
             # Update user info
             cursor.execute('''
-                INSERT INTO users (user_id, total_messages) 
+                INSERT INTO users (user_id, total_messages)
                 VALUES (?, 1)
                 ON CONFLICT(user_id) DO UPDATE SET
                     last_seen = CURRENT_TIMESTAMP,
                     total_messages = total_messages + 1
-            ''')
+            ''', (user_id,))
             
             conn.commit()
             logger.debug(f"Conversation stored for user {user_id}")

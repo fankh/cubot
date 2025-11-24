@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 class GeminiHandler:
     def __init__(self):
         self.api_key = os.getenv('GEMINI_API_KEY')
-        # Try different model names
-        self.model_name = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+        # Try different model names - use a known working model as default
+        self.model_name = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash')
         
         if not self.api_key:
             logger.warning("GEMINI_API_KEY not found in environment variables")
@@ -32,14 +32,19 @@ class GeminiHandler:
             return "Please set GEMINI_API_KEY in .env file", 0
             
         try:
-            # Try with full model path
+            # Construct API URL
             url = "{}/{}:generateContent?key={}".format(
-                self.base_url, 
-                self.model_name if '/' in self.model_name else "models/{}".format(self.model_name),
+                self.base_url,
+                self.model_name,
                 self.api_key
             )
             
             payload = {
+                "system_instruction": {
+                    "parts": [{
+                        "text": "You are a helpful assistant for a KakaoTalk chatbot. Always respond in Korean. Keep your responses CONCISE and TO THE POINT - aim for 2-3 sentences maximum unless more detail is specifically requested. Be friendly but brief."
+                    }]
+                },
                 "contents": [{
                     "parts": [{
                         "text": user_message
@@ -49,7 +54,7 @@ class GeminiHandler:
                     "temperature": 0.7,
                     "topK": 40,
                     "topP": 0.95,
-                    "maxOutputTokens": 1024,
+                    "maxOutputTokens": 512,
                 }
             }
             
@@ -58,9 +63,24 @@ class GeminiHandler:
             
             if response.status_code == 200:
                 result = response.json()
+                logger.debug("Gemini API response: {}".format(json.dumps(result, ensure_ascii=False)))
+
                 if 'candidates' in result and len(result['candidates']) > 0:
-                    response_text = result['candidates'][0]['content']['parts'][0]['text']
+                    candidate = result['candidates'][0]
+                    finish_reason = candidate.get('finishReason', '')
+
+                    if 'content' in candidate and 'parts' in candidate['content'] and len(candidate['content']['parts']) > 0:
+                        response_text = candidate['content']['parts'][0]['text']
+                    elif finish_reason == 'MAX_TOKENS':
+                        logger.warning("Response hit MAX_TOKENS limit, increase maxOutputTokens")
+                        response_text = "응답이 너무 길어 생성을 완료하지 못했습니다. 더 간단한 질문으로 다시 시도해주세요."
+                        output_tokens = 0
+                        return response_text, output_tokens
+                    else:
+                        logger.error("Unexpected response structure: {}".format(json.dumps(candidate, ensure_ascii=False)))
+                        response_text = "No response generated."
                 else:
+                    logger.error("No candidates in response: {}".format(json.dumps(result, ensure_ascii=False)))
                     response_text = "No response generated."
             elif response.status_code == 404:
                 # Try alternative model names
@@ -81,19 +101,15 @@ class GeminiHandler:
     def _try_alternative_models(self, user_message):
         """Try alternative model names if the default fails"""
         alternative_models = [
-            "gemini-1.5-flash",
-            "gemini-1.5-flash-latest", 
-            "gemini-1.5-pro",
-            "gemini-1.5-pro-latest",
-            "gemini-1.0-pro",
-            "gemini-1.0-pro-latest",
-            "gemini-pro"
+            "gemini-2.0-flash",
+            "gemini-2.0-flash-001",
+            "gemini-flash-latest",
+            "gemini-pro-latest"
         ]
         
         for model in alternative_models:
             try:
-                url = "{}/models/{}:generateContent?key={}".format(
-                    "https://generativelanguage.googleapis.com/v1beta",
+                url = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}".format(
                     model,
                     self.api_key
                 )
