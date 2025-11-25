@@ -55,10 +55,35 @@ class Database:
         
         # Create indexes for performance
         cursor.execute('''
-            CREATE INDEX IF NOT EXISTS idx_user_id 
+            CREATE INDEX IF NOT EXISTS idx_user_id
             ON conversations(user_id, created_at DESC)
         ''')
-        
+
+        # Create news_articles table for news scraping
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS news_articles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category TEXT NOT NULL,
+                title TEXT NOT NULL,
+                url TEXT NOT NULL UNIQUE,
+                published_date TIMESTAMP,
+                collected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                is_sent BOOLEAN DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # Create indexes for news articles
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_news_category
+            ON news_articles(category, collected_at DESC)
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_news_sent
+            ON news_articles(is_sent, collected_at DESC)
+        ''')
+
         conn.commit()
     
     def _get_connection(self):
@@ -213,12 +238,12 @@ class Database:
             conn = self._get_connection()
             cursor = conn.cursor()
             cutoff_date = datetime.now() - timedelta(days=days)
-            
+
             cursor.execute('''
-                DELETE FROM conversations 
+                DELETE FROM conversations
                 WHERE created_at < ?
             ''', (cutoff_date,))
-            
+
             deleted = cursor.rowcount
             conn.commit()
             logger.info(f"Cleaned up {deleted} old conversations")
@@ -226,3 +251,114 @@ class Database:
         except Exception as e:
             logger.error(f"Error cleaning up: {e}")
             return 0
+
+    # News Article Management Methods
+
+    def save_article(self, category, title, url, published_date=None):
+        """Save a news article (duplicate URLs will be ignored)"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT OR IGNORE INTO news_articles
+                (category, title, url, published_date)
+                VALUES (?, ?, ?, ?)
+            ''', (category, title, url, published_date))
+
+            conn.commit()
+
+            if cursor.rowcount > 0:
+                logger.debug(f"Article saved: {title[:50]}... ({category})")
+                return True
+            else:
+                logger.debug(f"Duplicate article skipped: {url}")
+                return False
+
+        except Exception as e:
+            logger.error(f"Error saving article: {e}")
+            conn.rollback()
+            return False
+
+    def get_unsent_articles(self, category, limit=10):
+        """Get unsent articles for a category"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT id, category, title, url, published_date, collected_at
+                FROM news_articles
+                WHERE category = ? AND is_sent = 0
+                ORDER BY collected_at DESC
+                LIMIT ?
+            ''', (category, limit))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting unsent articles: {e}")
+            return []
+
+    def mark_articles_as_sent(self, article_ids):
+        """Mark articles as sent"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            placeholders = ','.join('?' * len(article_ids))
+            cursor.execute(f'''
+                UPDATE news_articles
+                SET is_sent = 1
+                WHERE id IN ({placeholders})
+            ''', article_ids)
+
+            conn.commit()
+            logger.info(f"Marked {cursor.rowcount} articles as sent")
+            return cursor.rowcount
+
+        except Exception as e:
+            logger.error(f"Error marking articles as sent: {e}")
+            conn.rollback()
+            return 0
+
+    def get_all_users(self):
+        """Get all user IDs from the users table"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT user_id
+                FROM users
+                WHERE is_blocked = 0
+                ORDER BY last_seen DESC
+            ''')
+
+            return [row['user_id'] for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting all users: {e}")
+            return []
+
+    def get_news_stats(self):
+        """Get statistics about news articles"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT
+                    category,
+                    COUNT(*) as total,
+                    SUM(CASE WHEN is_sent = 1 THEN 1 ELSE 0 END) as sent,
+                    SUM(CASE WHEN is_sent = 0 THEN 1 ELSE 0 END) as unsent
+                FROM news_articles
+                GROUP BY category
+            ''')
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting news stats: {e}")
+            return []
