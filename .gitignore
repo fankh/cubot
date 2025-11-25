@@ -12,6 +12,8 @@ build/
 venv/
 env/
 ENV/
+lib/
+lib64/
 
 # IDE
 .vscode/
