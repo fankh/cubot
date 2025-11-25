@@ -2156,3 +2156,15 @@ Arguments: (809678, 15)
 2025-11-24 21:33:11,855 - handlers.kakao_handler - DEBUG - Tokens - Input: 3, Output: 7, Total: 10
 2025-11-24 21:33:11,855 - app - INFO - Response sent successfully
 2025-11-24 21:33:11,855 - app - DEBUG - Response payload: {"version": "2.0", "template": {"outputs": [{"simpleText": {"text": "Snow White's death는 Snow White's death입니다."}}]}}
+/opt/cubot/venv/lib/python3.13/site-packages/gunicorn/util.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2025-11-25 15:49:11,533 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 15:49:11,539 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 15:49:11,543 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 15:49:11,597 - utils.database_simple - INFO - Database initialized: kakaobot.db
+/opt/cubot/venv/lib/python3.13/site-packages/gunicorn/util.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2025-11-25 16:21:58,757 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 16:21:58,803 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 16:21:58,899 - utils.database_simple - INFO - Database initialized: kakaobot.db
+2025-11-25 16:21:58,941 - utils.database_simple - INFO - Database initialized: kakaobot.db
