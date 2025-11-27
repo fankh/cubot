@@ -43,9 +43,9 @@ class NewsCollector:
         # Get date filter from environment (default: after 2025-11-01)
         self.date_filter = os.getenv('NEWS_DATE_FILTER', 'after:2025-11-01')
 
-        # Get locale settings from environment
-        self.lang = os.getenv('NEWS_LANGUAGE', 'en')
-        self.country = os.getenv('NEWS_COUNTRY', 'US')
+        # Get locale settings from environment (Korean by default)
+        self.lang = os.getenv('NEWS_LANGUAGE', 'ko')
+        self.country = os.getenv('NEWS_COUNTRY', 'KR')
 
         logger.info("News Collector initialized")
 

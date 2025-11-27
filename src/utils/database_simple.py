@@ -84,6 +84,108 @@ class Database:
             ON news_articles(is_sent, collected_at DESC)
         ''')
 
+        # Create schedules table (일정)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS schedules (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                schedule_time TIMESTAMP NOT NULL,
+                notification_time TIMESTAMP,
+                is_notified BOOLEAN DEFAULT 0,
+                is_completed BOOLEAN DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_schedule_user_time
+            ON schedules(user_id, schedule_time, is_notified)
+        ''')
+
+        # Create memories table (기억 - personal work database)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS memories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                content TEXT NOT NULL,
+                tags TEXT,
+                category TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_memory_user
+            ON memories(user_id, created_at DESC)
+        ''')
+
+        # Create recurring_tasks table (반복)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS recurring_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                frequency TEXT NOT NULL,
+                next_run TIMESTAMP NOT NULL,
+                last_run TIMESTAMP,
+                is_active BOOLEAN DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_recurring_user_active
+            ON recurring_tasks(user_id, is_active, next_run)
+        ''')
+
+        # Create business_trips table (출장)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS business_trips (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                destination TEXT NOT NULL,
+                purpose TEXT,
+                start_date TIMESTAMP NOT NULL,
+                end_date TIMESTAMP NOT NULL,
+                budget REAL,
+                notes TEXT,
+                status TEXT DEFAULT 'planned',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_trip_user_date
+            ON business_trips(user_id, start_date DESC)
+        ''')
+
+        # Create user_activity_log table (for recommendations - 추천)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS user_activity_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                activity_type TEXT NOT NULL,
+                activity_data TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_activity_user_type
+            ON user_activity_log(user_id, activity_type, created_at DESC)
+        ''')
+
         conn.commit()
     
     def _get_connection(self):
@@ -361,4 +463,330 @@ class Database:
 
         except Exception as e:
             logger.error(f"Error getting news stats: {e}")
+            return []
+
+    # Schedule Management Methods (일정)
+
+    def add_schedule(self, user_id, title, description, schedule_time, notification_time=None):
+        """Add a new schedule"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT INTO schedules
+                (user_id, title, description, schedule_time, notification_time)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, title, description, schedule_time, notification_time))
+
+            conn.commit()
+            logger.info(f"Schedule added for user {user_id}: {title}")
+            return cursor.lastrowid
+
+        except Exception as e:
+            logger.error(f"Error adding schedule: {e}")
+            conn.rollback()
+            return None
+
+    def get_upcoming_schedules(self, user_id, limit=10):
+        """Get upcoming schedules for a user (future schedules only)"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM schedules
+                WHERE user_id = ?
+                AND is_completed = 0
+                AND schedule_time >= datetime('now', 'localtime')
+                ORDER BY schedule_time ASC
+                LIMIT ?
+            ''', (user_id, limit))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting schedules: {e}")
+            return []
+
+    def get_today_schedules(self, user_id):
+        """Get all schedules for today for a specific user"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM schedules
+                WHERE user_id = ?
+                AND date(schedule_time) = date('now', 'localtime')
+                ORDER BY schedule_time ASC
+            ''', (user_id,))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting today's schedules: {e}")
+            return []
+
+    def get_pending_notifications(self):
+        """Get schedules that need notification"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM schedules
+                WHERE is_notified = 0
+                AND is_completed = 0
+                AND notification_time <= datetime('now', 'localtime')
+            ''')
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting pending notifications: {e}")
+            return []
+
+    def mark_schedule_notified(self, schedule_id):
+        """Mark a schedule as notified"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                UPDATE schedules
+                SET is_notified = 1
+                WHERE id = ?
+            ''', (schedule_id,))
+
+            conn.commit()
+            return True
+
+        except Exception as e:
+            logger.error(f"Error marking schedule notified: {e}")
+            conn.rollback()
+            return False
+
+    # Memory Management Methods (기억)
+
+    def add_memory(self, user_id, title, content, tags=None, category=None):
+        """Add a new memory to personal work database"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT INTO memories
+                (user_id, title, content, tags, category)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, title, content, tags, category))
+
+            conn.commit()
+            logger.info(f"Memory added for user {user_id}: {title}")
+            return cursor.lastrowid
+
+        except Exception as e:
+            logger.error(f"Error adding memory: {e}")
+            conn.rollback()
+            return None
+
+    def search_memories(self, user_id, keyword=None, category=None, limit=10):
+        """Search user's memories"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            if keyword:
+                cursor.execute('''
+                    SELECT *
+                    FROM memories
+                    WHERE user_id = ?
+                    AND (title LIKE ? OR content LIKE ? OR tags LIKE ?)
+                    ORDER BY created_at DESC
+                    LIMIT ?
+                ''', (user_id, f'%{keyword}%', f'%{keyword}%', f'%{keyword}%', limit))
+            elif category:
+                cursor.execute('''
+                    SELECT *
+                    FROM memories
+                    WHERE user_id = ? AND category = ?
+                    ORDER BY created_at DESC
+                    LIMIT ?
+                ''', (user_id, category, limit))
+            else:
+                cursor.execute('''
+                    SELECT *
+                    FROM memories
+                    WHERE user_id = ?
+                    ORDER BY created_at DESC
+                    LIMIT ?
+                ''', (user_id, limit))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error searching memories: {e}")
+            return []
+
+    # Recurring Task Methods (반복)
+
+    def add_recurring_task(self, user_id, title, description, frequency, next_run):
+        """Add a recurring task"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT INTO recurring_tasks
+                (user_id, title, description, frequency, next_run)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, title, description, frequency, next_run))
+
+            conn.commit()
+            logger.info(f"Recurring task added for user {user_id}: {title}")
+            return cursor.lastrowid
+
+        except Exception as e:
+            logger.error(f"Error adding recurring task: {e}")
+            conn.rollback()
+            return None
+
+    def get_due_recurring_tasks(self):
+        """Get recurring tasks that are due"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM recurring_tasks
+                WHERE is_active = 1
+                AND next_run <= datetime('now', 'localtime')
+            ''')
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting due tasks: {e}")
+            return []
+
+    def update_recurring_task_run(self, task_id, next_run):
+        """Update recurring task after execution"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                UPDATE recurring_tasks
+                SET last_run = datetime('now'),
+                    next_run = ?
+                WHERE id = ?
+            ''', (next_run, task_id))
+
+            conn.commit()
+            return True
+
+        except Exception as e:
+            logger.error(f"Error updating recurring task: {e}")
+            conn.rollback()
+            return False
+
+    # Business Trip Methods (출장)
+
+    def add_business_trip(self, user_id, destination, purpose, start_date, end_date, budget=None, notes=None):
+        """Add a business trip"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT INTO business_trips
+                (user_id, destination, purpose, start_date, end_date, budget, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (user_id, destination, purpose, start_date, end_date, budget, notes))
+
+            conn.commit()
+            logger.info(f"Business trip added for user {user_id}: {destination}")
+            return cursor.lastrowid
+
+        except Exception as e:
+            logger.error(f"Error adding business trip: {e}")
+            conn.rollback()
+            return None
+
+    def get_business_trips(self, user_id, status=None, limit=10):
+        """Get business trips for a user"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            if status:
+                cursor.execute('''
+                    SELECT *
+                    FROM business_trips
+                    WHERE user_id = ? AND status = ?
+                    ORDER BY start_date DESC
+                    LIMIT ?
+                ''', (user_id, status, limit))
+            else:
+                cursor.execute('''
+                    SELECT *
+                    FROM business_trips
+                    WHERE user_id = ?
+                    ORDER BY start_date DESC
+                    LIMIT ?
+                ''', (user_id, limit))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting business trips: {e}")
+            return []
+
+    # User Activity Logging (for recommendations)
+
+    def log_activity(self, user_id, activity_type, activity_data=None):
+        """Log user activity for recommendations"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            activity_json = json.dumps(activity_data) if activity_data else None
+
+            cursor.execute('''
+                INSERT INTO user_activity_log
+                (user_id, activity_type, activity_data)
+                VALUES (?, ?, ?)
+            ''', (user_id, activity_type, activity_json))
+
+            conn.commit()
+            return True
+
+        except Exception as e:
+            logger.error(f"Error logging activity: {e}")
+            conn.rollback()
+            return False
+
+    def get_user_activity_patterns(self, user_id, days=30):
+        """Get user activity patterns for recommendations"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT activity_type, COUNT(*) as count
+                FROM user_activity_log
+                WHERE user_id = ?
+                AND created_at >= datetime('now', ? || ' days')
+                GROUP BY activity_type
+                ORDER BY count DESC
+            ''', (user_id, -days))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting activity patterns: {e}")
             return []

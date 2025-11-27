@@ -24,7 +24,12 @@ lib64/
 logs/
 
 # Database
+*.db
 *.db-journal
+*.db.backup
+*.db.old
+kakaobot.db*
+**/kakaobot.db*
 
 # OS
 .DS_Store
