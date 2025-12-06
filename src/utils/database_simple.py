@@ -186,6 +186,27 @@ class Database:
             ON user_activity_log(user_id, activity_type, created_at DESC)
         ''')
 
+        # Create uploaded_files table for file analysis
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS uploaded_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                file_name TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                file_type TEXT,
+                file_size INTEGER,
+                mime_type TEXT,
+                analysis_summary TEXT,
+                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_file_user_time
+            ON uploaded_files(user_id, uploaded_at DESC)
+        ''')
+
         conn.commit()
     
     def _get_connection(self):
@@ -790,3 +811,87 @@ class Database:
         except Exception as e:
             logger.error(f"Error getting activity patterns: {e}")
             return []
+
+    # File Upload Methods
+
+    def save_uploaded_file(self, user_id, file_name, file_path, file_type=None,
+                          file_size=None, mime_type=None, analysis_summary=None):
+        """Save uploaded file information"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                INSERT INTO uploaded_files
+                (user_id, file_name, file_path, file_type, file_size, mime_type, analysis_summary)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (user_id, file_name, file_path, file_type, file_size, mime_type, analysis_summary))
+
+            conn.commit()
+            return cursor.lastrowid
+
+        except Exception as e:
+            logger.error(f"Error saving uploaded file: {e}")
+            conn.rollback()
+            return None
+
+    def get_user_files(self, user_id, limit=10):
+        """Get user's uploaded files"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM uploaded_files
+                WHERE user_id = ?
+                ORDER BY uploaded_at DESC
+                LIMIT ?
+            ''', (user_id, limit))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        except Exception as e:
+            logger.error(f"Error getting user files: {e}")
+            return []
+
+    def get_latest_file(self, user_id):
+        """Get user's most recently uploaded file"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                SELECT *
+                FROM uploaded_files
+                WHERE user_id = ?
+                ORDER BY uploaded_at DESC
+                LIMIT 1
+            ''', (user_id,))
+
+            result = cursor.fetchone()
+            return dict(result) if result else None
+
+        except Exception as e:
+            logger.error(f"Error getting latest file: {e}")
+            return None
+
+    def update_file_analysis(self, file_id, analysis_summary):
+        """Update file analysis summary"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute('''
+                UPDATE uploaded_files
+                SET analysis_summary = ?
+                WHERE id = ?
+            ''', (analysis_summary, file_id))
+
+            conn.commit()
+            return True
+
+        except Exception as e:
+            logger.error(f"Error updating file analysis: {e}")
+            conn.rollback()
+            return False

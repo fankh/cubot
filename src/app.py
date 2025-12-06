@@ -200,16 +200,57 @@ def webhook():
             logger.error(f"[{request_id}] Empty request body")
             return jsonify(kakao_handler.format_error_response("Empty request")), 400
         
-        logger.info(f"[{request_id}] Webhook received: {json.dumps(body, ensure_ascii=False)[:200]}")
-        
+        logger.info(f"[{request_id}] Webhook received: {json.dumps(body, ensure_ascii=False)[:500]}")
+
         # Extract user info
         user_request = body.get('userRequest', {})
         user_id = user_request.get('user', {}).get('id', 'unknown')
         user_message = user_request.get('utterance', '')
-        
+
+        # Check for file attachments in multiple possible locations
+        params = user_request.get('params', {})
+        action = body.get('action', {})
+        contexts = body.get('contexts', {})
+
+        # Try different possible field names and locations
+        file_url = (
+            params.get('fileUrl') or params.get('file_url') or
+            action.get('detailParams', {}).get('file', {}).get('value', {}).get('url') or
+            action.get('params', {}).get('file') or
+            params.get('upload')
+        )
+        file_name = (
+            params.get('fileName') or params.get('file_name') or
+            action.get('detailParams', {}).get('file', {}).get('value', {}).get('name')
+        )
+
+        logger.info(f"[{request_id}] File detection - URL: {file_url}, Name: {file_name}, Params: {params}, Action: {action}")
+
+        # If file is present, handle it
+        if file_url:
+            logger.info(f"[{request_id}] File upload detected: {file_name or file_url}")
+            response_text, input_tokens, output_tokens = handle_file_upload(
+                user_id, file_url, file_name
+            )
+
+            # Store conversation
+            try:
+                db.store_conversation(
+                    user_id=user_id,
+                    user_message=f"[파일 업로드: {file_name or 'unknown'}]",
+                    bot_response=response_text,
+                    input_tokens=input_tokens,
+                    output_tokens=output_tokens
+                )
+            except Exception as e:
+                logger.error(f"[{request_id}] Failed to store conversation: {e}")
+
+            # Return response
+            return jsonify(kakao_handler.format_simple_text_response(response_text))
+
         if not user_message:
             return jsonify(kakao_handler.format_error_response("No message provided"))
-        
+
         # Log user interaction
         logger.info(f"[{request_id}] User {user_id}: {user_message[:100]}")
 
@@ -277,9 +318,38 @@ def webhook():
                     output_tokens = token_counter.count_tokens(response_text)
                     logger.info(f"[{request_id}] Showing default help message to user")
                 else:
+                    # Build context with conversation history
+                    recent_conversations = db.get_recent_conversations(user_id, limit=5)
+                    recent_conversations.reverse()  # Show oldest first
+
+                    # Build prompt with context
+                    context_parts = []
+                    if recent_conversations:
+                        context_parts.append("=== 최근 대화 내역 ===\n")
+                        for conv in recent_conversations:
+                            user_msg = conv['user_message']
+                            bot_resp = conv['bot_response']
+                            # Truncate long responses
+                            if len(bot_resp) > 200:
+                                bot_resp = bot_resp[:200] + "..."
+                            context_parts.append(f"사용자: {user_msg}\n")
+                            context_parts.append(f"봇: {bot_resp}\n\n")
+
+                    # Add instructions
+                    context_parts.append("=== 지시사항 ===\n")
+                    context_parts.append("중요한 규칙:\n")
+                    context_parts.append("1. 기본적으로 한국어로 답변하세요.\n")
+                    context_parts.append("2. 사용자가 번역을 요청하면, 요청한 언어로 번역하세요 (영어, 스페인어, 프랑스어 등).\n")
+                    context_parts.append("3. '방금 말한거', '이거', '그거', '아까' 등의 표현이 나오면 최근 대화 내역을 참조하세요.\n")
+                    context_parts.append("4. 번역 요청 시 '최근 대화 내역'의 마지막 발언을 번역 대상으로 사용하세요.\n")
+                    context_parts.append("5. **중요**: 인터넷 검색이나 실시간 정보를 제공할 수 없습니다. '검색해볼게요', '찾아볼게요' 같은 표현을 사용하지 마세요. 최신 정보가 필요하면 '!검색 명령어를 사용해보세요'라고 안내하세요.\n\n")
+                    context_parts.append(f"현재 질문: {user_message}\n")
+
+                    full_prompt = "".join(context_parts)
+
                     # Add timeout for Gemini API
                     start_time = time.time()
-                    response_text, output_tokens = gemini_handler.get_response(user_message)
+                    response_text, output_tokens = gemini_handler.get_response(full_prompt)
                     response_time = time.time() - start_time
 
                     logger.info(f"[{request_id}] Gemini responded in {response_time:.2f}s")
@@ -362,8 +432,9 @@ def get_help_text():
     """Return Korean help text"""
     return """🤖 카카오톡 AI 봇 사용 가이드
 
-📌 주요 기능 (10가지):
+📌 주요 기능 (11가지):
 !질문 <내용> - AI에게 질문하기
+!검색 <검색어> - 웹 정보 검색 및 AI 요약
 !일정 <일정내용> - 일정 등록 및 자동 알림 (30분 전 알림)
 !일정확인 - 오늘의 일정 확인 (완료/지남/예정 상태 표시)
 !기억 <내용> - 개인 업무 데이터베이스에 저장
@@ -511,6 +582,86 @@ def news_status():
     except Exception as e:
         logger.error(f"Error getting news status: {e}")
         return jsonify({'error': str(e)}), 500
+
+# File handling function
+def handle_file_upload(user_id, file_url, file_name=None):
+    """
+    Handle file upload from KakaoTalk
+    Downloads, saves, and analyzes the file
+    Returns: (response_text, input_tokens, output_tokens)
+    """
+    import requests as req
+    import mimetypes
+    from urllib.parse import urlparse
+    import hashlib
+
+    try:
+        # Download file from URL
+        logger.info(f"Downloading file from {file_url}")
+        response = req.get(file_url, timeout=30)
+
+        if response.status_code != 200:
+            return f"파일 다운로드 실패 (상태 코드: {response.status_code})", 10, 10
+
+        # Determine file name and extension
+        if not file_name:
+            parsed_url = urlparse(file_url)
+            file_name = os.path.basename(parsed_url.path) or "uploaded_file"
+
+        # Get MIME type
+        mime_type = response.headers.get('Content-Type', '').split(';')[0]
+        if not mime_type:
+            mime_type, _ = mimetypes.guess_type(file_name)
+
+        # Generate unique file name using hash
+        file_hash = hashlib.md5(response.content).hexdigest()[:8]
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        base_name, ext = os.path.splitext(file_name)
+        unique_file_name = f"{timestamp}_{file_hash}_{base_name}{ext}"
+
+        # Save file locally
+        uploads_dir = '/opt/cubot/uploads'
+        file_path = os.path.join(uploads_dir, unique_file_name)
+
+        with open(file_path, 'wb') as f:
+            f.write(response.content)
+
+        file_size = len(response.content)
+        logger.info(f"File saved: {file_path} ({file_size} bytes)")
+
+        # Analyze file with Gemini
+        logger.info(f"Analyzing file with Gemini: {file_name}")
+        analysis, output_tokens = gemini_handler.analyze_file(file_path, mime_type)
+
+        # Save to database
+        file_id = db.save_uploaded_file(
+            user_id=user_id,
+            file_name=file_name,
+            file_path=file_path,
+            file_type=ext.lstrip('.') if ext else 'unknown',
+            file_size=file_size,
+            mime_type=mime_type,
+            analysis_summary=analysis
+        )
+
+        if file_id:
+            logger.info(f"File info saved to database (ID: {file_id})")
+
+        # Format response
+        response_text = f"📄 **파일 수신 완료**\n\n"
+        response_text += f"**파일명**: {file_name}\n"
+        response_text += f"**크기**: {file_size:,} bytes\n"
+        response_text += f"**유형**: {mime_type}\n\n"
+        response_text += f"📊 **분석 결과**:\n\n{analysis}\n\n"
+        response_text += f"💡 이 파일에 대해 궁금한 점이 있으면 질문해주세요!"
+
+        input_tokens = 50  # Approximate for file handling
+
+        return response_text, input_tokens, output_tokens
+
+    except Exception as e:
+        logger.error(f"Error handling file upload: {e}")
+        return f"파일 처리 중 오류가 발생했습니다: {str(e)}", 10, 10
 
 # Signal handlers for graceful shutdown
 def shutdown_handler():

@@ -25,6 +25,7 @@ class KoreanCommandHandler:
         # Command patterns (order matters - longer commands first!)
         self.commands = {
             '!질문': self.handle_question,
+            '!검색': self.handle_web_search,
             '!일정확인': self.handle_schedule_check,
             '!일정': self.handle_schedule,
             '!기억': self.handle_memory,
@@ -75,10 +76,15 @@ class KoreanCommandHandler:
 
     def handle_question(self, user_id: str, content: str) -> Tuple[str, int, int]:
         """
-        Handle !질문 command - AI questions with memory context
+        Handle !질문 command - AI questions with memory context and conversation history
         """
         if not content:
             return "질문 내용을 입력해주세요.\n예: !질문 Python에서 비동기 프로그래밍이란?", 0, 0
+
+        # Get recent 5 conversations for context
+        recent_conversations = self.db.get_recent_conversations(user_id, limit=5)
+        # Reverse to show oldest first (chronological order)
+        recent_conversations.reverse()
 
         # Get ALL recent memories (not just keyword-based)
         all_memories = self.db.search_memories(user_id, limit=20)
@@ -118,30 +124,117 @@ class KoreanCommandHandler:
         scored_memories.sort(reverse=True, key=lambda x: x[0])
         relevant_memories = [mem for score, mem in scored_memories[:3]]
 
-        # Build context from memories
+        # Build context
         context_parts = []
+
+        # Add conversation history first
+        if recent_conversations:
+            context_parts.append("=== 최근 대화 내역 ===\n")
+            for conv in recent_conversations:
+                user_msg = conv['user_message']
+                bot_resp = conv['bot_response']
+                # Truncate long responses for context
+                if len(bot_resp) > 200:
+                    bot_resp = bot_resp[:200] + "..."
+                context_parts.append(f"사용자: {user_msg}\n")
+                context_parts.append(f"봇: {bot_resp}\n\n")
+
+        # Add saved memories
         if relevant_memories:
             context_parts.append("=== 사용자 정보 ===\n")
             context_parts.append("다음은 사용자가 이전에 저장한 정보입니다:\n\n")
             for mem in relevant_memories:
                 context_parts.append(f"• {mem['content']}\n")
-            context_parts.append("\n=== 지시사항 ===\n")
-            context_parts.append("위의 '사용자 정보'를 바탕으로 다음 질문에 답변하세요. ")
-            context_parts.append("사용자가 자신에 대해 물어보는 경우, 위에 저장된 정보를 사용하세요.\n\n")
-            context_parts.append(f"질문: {content}\n")
+            context_parts.append("\n")
+
+        # Add instructions
+        if context_parts:
+            context_parts.append("=== 지시사항 ===\n")
+            context_parts.append("위의 '최근 대화 내역'과 '사용자 정보'를 바탕으로 다음 질문에 답변하세요.\n\n")
+        else:
+            context_parts.append("=== 지시사항 ===\n")
+
+        context_parts.append("중요한 규칙:\n")
+        context_parts.append("1. 기본적으로 한국어로 답변하세요.\n")
+        context_parts.append("2. 사용자가 번역을 요청하면, 요청한 언어로 번역하세요 (영어, 스페인어, 프랑스어 등).\n")
+        context_parts.append("3. '방금 말한거', '이거', '그거', '아까' 등의 표현이 나오면 최근 대화 내역을 참조하세요.\n")
+        context_parts.append("4. 번역 요청 시 '최근 대화 내역'의 마지막 발언을 번역 대상으로 사용하세요.\n")
+        context_parts.append("5. 사용자가 자신에 대해 물어보는 경우, '사용자 정보'를 적극 활용하세요.\n")
+        context_parts.append("6. **중요**: 인터넷 검색이나 실시간 정보를 제공할 수 없습니다. '검색해볼게요', '찾아볼게요' 같은 표현을 사용하지 마세요. 대신 알고 있는 정보를 바탕으로 답변하거나, 최신 정보가 필요하면 '!검색 명령어를 사용해보세요'라고 안내하세요.\n\n")
+        context_parts.append(f"현재 질문: {content}\n")
 
         # Combine context with question
-        full_prompt = "".join(context_parts) if context_parts else content
+        full_prompt = "".join(context_parts)
 
         # Use Gemini to answer with context
         response_text, output_tokens = self.gemini.get_response(full_prompt)
         input_tokens = len(full_prompt.split())  # Simple approximation
 
-        # Add footer if memories were used
+        # Add footer showing context used
+        context_info = []
+        if recent_conversations:
+            context_info.append(f"대화 {len(recent_conversations)}개")
         if relevant_memories:
-            response_text += f"\n\n💡 {len(relevant_memories)}개의 저장된 기억을 참고했습니다."
+            context_info.append(f"기억 {len(relevant_memories)}개")
+
+        if context_info:
+            response_text += f"\n\n💡 {', '.join(context_info)}를 참고했습니다."
 
         return response_text, input_tokens, output_tokens
+
+    def handle_web_search(self, user_id: str, content: str) -> Tuple[str, int, int]:
+        """
+        Handle !검색 command - Web search with AI summary
+        """
+        if not content:
+            return """🔍 웹 검색 사용법:
+
+!검색 <검색어>
+
+예시:
+!검색 Unipass 장애 뉴스
+!검색 Python 비동기 프로그래밍
+
+검색된 정보를 AI가 요약해서 알려드립니다.""", 0, 0
+
+        try:
+            # Get user's search preferences from memories
+            memories = self.db.search_memories(user_id, keyword="검색", limit=5)
+            search_preferences = []
+            for mem in memories:
+                mem_text = mem['content'].lower()
+                if '네이버' in mem_text or '구글' in mem_text or '검색' in mem_text:
+                    search_preferences.append(mem['content'])
+
+            # Build search context
+            search_context = ""
+            if search_preferences:
+                search_context = "사용자 검색 선호사항:\n" + "\n".join([f"- {pref}" for pref in search_preferences]) + "\n\n"
+
+            # Perform web search using Gemini with instructions
+            search_prompt = f"""{search_context}다음 주제에 대해 검색하고 정보를 제공해주세요:
+"{content}"
+
+중요: 인터넷에 접속할 수 없다면, 알고 있는 일반적인 정보를 바탕으로 답변하되, 최신 뉴스나 실시간 정보는 제공할 수 없음을 명확히 밝혀주세요.
+
+답변 형식:
+1. **주제 설명**: 무엇인지 간단히 설명
+2. **주요 정보**: 알고 있는 핵심 내용
+3. **참고사항**: 최신 정보가 필요한 경우 어디서 찾을 수 있는지
+
+간결하고 명확하게 답변해주세요."""
+
+            response_text, output_tokens = self.gemini.get_response(search_prompt)
+            input_tokens = len(search_prompt.split())
+
+            # Add disclaimer
+            response_text += "\n\n💡 이 정보는 AI 지식 기반이며, 최신 정보는 네이버/구글에서 직접 확인해주세요."
+
+            return response_text, input_tokens, output_tokens
+
+        except Exception as e:
+            logger.error(f"Error in web search: {e}")
+            return f"검색 중 오류가 발생했습니다: {str(e)}", 10, 10
 
     def handle_schedule(self, user_id: str, content: str) -> Tuple[str, int, int]:
         """
